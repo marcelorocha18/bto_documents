@@ -1,0 +1,79 @@
+services:
+
+  bookstack:
+    image: lscr.io/linuxserver/bookstack:latest
+    container_name: bookstack
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/La_Paz
+        #- APP_URL=http://localhost:6875
+      - APP_URL=http://bto.saitlatam.local:6875
+      - APP_KEY=base64:xRb2/egyhrSjJ2W7DqmZvT/h8hFZ48lbLsoPBzNW74c=
+
+      # DB
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_DATABASE=bookstack
+      - DB_USERNAME=bookstack
+      - DB_PASSWORD=bookstackpass
+
+      # PlantUML (usa red interna)
+      - PLANTUML_SERVER=http://plantuml:8080
+      - ALLOW_UNTRUSTED_SERVER_FETCHING=true
+
+      # Diagramas
+      - ENABLE_DIAGRAMS=true
+
+    ports:
+      - "6875:80"
+
+    volumes:
+      - bookstack_data:/config
+
+    depends_on:
+      - db
+      - plantuml
+
+    networks:
+      - doc-net
+
+  db:
+    image: mariadb:10.6
+    container_name: bookstack_db
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootpass
+      - MYSQL_DATABASE=bookstack
+      - MYSQL_USER=bookstack
+      - MYSQL_PASSWORD=bookstackpass
+
+    volumes:
+      - db_data:/var/lib/mysql
+
+    networks:
+      - doc-net
+
+  plantuml:
+    image: plantuml/plantuml-server:jetty
+    container_name: plantuml_bookstack
+    ports:
+      - "8282:8080"   # 👈 cambiado
+    networks:
+      - doc-net
+
+  drawio:
+    image: jgraph/drawio
+    container_name: drawio_bookstack
+    ports:
+      - "8383:8080"   # 👈 cambiado
+    networks:
+      - doc-net
+
+
+volumes:
+  db_data:
+  bookstack_data:
+
+networks:
+  doc-net:
+    driver: bridge
